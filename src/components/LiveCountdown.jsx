@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import ScrollReveal from './ScrollReveal'
 import { coordinate, position } from './DesignPage'
 
@@ -18,14 +18,21 @@ export default function LiveCountdown() {
   }, [])
 
   return (
-    <ScrollReveal style={{ ...position({ left: 230, top: 914, width: 620, height: 184 }), zIndex: 60 }} delay={0.1}>
-      <div role="timer" aria-label="Time until the wedding" className="grid h-full grid-cols-4 text-center font-mono tabular-nums text-[#801323]">
+    <ScrollReveal style={{ ...position({ left: 234, top: 926, width: 648, height: 164 }), zIndex: 60 }} delay={0.1}>
+      <div
+        role="timer"
+        aria-label="Time until the wedding"
+        className="grid grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr] items-start text-center font-mono tabular-nums text-[#801323]"
+        style={{ fontSize: coordinate(76), lineHeight: 1 }}
+      >
         {labels.map((label, index) => (
-          <div key={label} className="relative">
-            <span className="block leading-none" style={{ fontSize: coordinate(76) }}>{String(values[index]).padStart(2, '0')}</span>
-            <span className="block leading-none" style={{ fontSize: coordinate(23), marginTop: coordinate(22) }}>{label}</span>
-            {index < 3 && <span aria-hidden="true" className="absolute top-0 leading-none" style={{ right: coordinate(-15), fontSize: coordinate(70) }}>:</span>}
-          </div>
+          <Fragment key={label}>
+            {index > 0 && <span aria-hidden="true">:</span>}
+            <div>
+              <span className="block">{String(values[index]).padStart(2, '0')}</span>
+              <span className="block" style={{ fontSize: coordinate(23), marginTop: coordinate(29) }}>{label}</span>
+            </div>
+          </Fragment>
         ))}
       </div>
     </ScrollReveal>
