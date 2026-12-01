@@ -42,7 +42,6 @@ function doPost(event) {
     const properties = PropertiesService.getScriptProperties()
     const secret = properties.getProperty('RSVP_SCRIPT_SECRET')
     if (!secret || entry.secret !== secret ||
-        typeof entry.code !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(entry.code) ||
         typeof entry.name !== 'string' || !entry.name.trim() || entry.name.length > 120 ||
         !['yes', 'no'].includes(entry.attending) ||
         typeof entry.contact !== 'string' || !entry.contact.trim() || entry.contact.length > 160 ||
@@ -56,15 +55,19 @@ function doPost(event) {
     const sheet = spreadsheet.getSheetById(RESPONSE_TAB_ID)
     const headers = readHeaders_(sheet)
     const lastRow = sheet.getLastRow()
-    const existing = lastRow > 1
-      ? sheet.getRange(2, headers.indexOf('code') + 1, lastRow - 1, 1)
-          .createTextFinder(entry.code).matchEntireCell(true).findNext()
-      : null
-    const row = existing ? existing.getRow() : lastRow + 1
+    const nameColumn = headers.indexOf('name') + 1
+    const codeColumn = headers.indexOf('code') + 1
+    const name = normalizeName_(entry.name)
+    const match = lastRow > 1
+      ? sheet.getRange(2, nameColumn, lastRow - 1, 1).getDisplayValues()
+          .findIndex(([existingName]) => normalizeName_(existingName) === name)
+      : -1
+    const row = match === -1 ? lastRow + 1 : match + 2
+    const existingCode = match === -1 ? '' : sheet.getRange(row, codeColumn).getDisplayValue()
     if (row > sheet.getMaxRows()) sheet.insertRowsAfter(sheet.getMaxRows(), 1)
 
     const values = {
-      code: entry.code,
+      code: sheetText_(existingCode || Utilities.getUuid()),
       name: sheetText_(entry.name.trim()),
       attending: entry.attending,
       contact: sheetText_(entry.contact.trim()),
@@ -90,6 +93,10 @@ function readHeaders_(sheet) {
     throw new Error('Row 1, columns A–F, must contain: ' + RSVP_HEADERS.join(', '))
   }
   return headers
+}
+
+function normalizeName_(name) {
+  return name.normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase()
 }
 
 function sheetText_(value) {
