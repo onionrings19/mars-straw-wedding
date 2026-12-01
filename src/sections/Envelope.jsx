@@ -1,13 +1,24 @@
 import { m, useReducedMotion } from 'motion/react'
 import envelopeUrl from '../assets/redesign/p1-envelope.webp'
-import instructionUrl from '../assets/redesign/p1-instruction.webp'
-import instructionBounds from '../assets/redesign/p1-instruction.json'
 
-const envelopeTransition = { duration: 1.15, ease: [0.65, 0, 0.22, 1] }
-const [leftEdge, topEdge, rightEdge, bottomEdge] = instructionBounds
+const ease = [0.65, 0, 0.22, 1]
+// The dip follows the flap’s edge and keeps the wax seal attached as the flap folds.
+const flap = 'polygon(0 0, 100% 0, 100% 52%, 68% 66%, 65% 79%, 35% 79%, 32% 66%, 0 52%)'
+const pocket = 'polygon(0 52%, 32% 66%, 35% 79%, 65% 79%, 68% 66%, 100% 52%, 100% 100%, 0 100%)'
 
 export default function Envelope({ opening, onOpen, onOpened }) {
   const reducedMotion = useReducedMotion()
+  const image = (
+    <img
+      src={envelopeUrl}
+      alt=""
+      width="1080"
+      height="1920"
+      fetchPriority="high"
+      draggable="false"
+      className="block size-full select-none object-fill"
+    />
+  )
 
   return (
     <section id="envelope" aria-label="Open the wedding invitation" className="absolute inset-0 z-10 overflow-hidden">
@@ -18,48 +29,41 @@ export default function Envelope({ opening, onOpen, onOpened }) {
         aria-expanded={opening}
         disabled={opening}
         onClick={() => onOpen(!reducedMotion)}
-        className="relative block size-full cursor-pointer border-0 bg-transparent p-0 text-white focus-visible:outline focus-visible:-outline-offset-8 focus-visible:outline-[#ead1a9]"
+        className="relative block size-full cursor-pointer border-0 bg-transparent p-0 text-white focus-visible:outline focus-visible:-outline-offset-8 focus-visible:outline-cream"
+        style={{ perspective: '950px' }}
       >
-        {['top', 'bottom'].map(half => {
-          const top = half === 'top'
-          return (
-            <m.span
-              key={half}
-              aria-hidden="true"
-              className="absolute inset-0 bg-[#3a0808]"
-              style={{ clipPath: top ? 'inset(0 0 50% 0)' : 'inset(50% 0 0 0)' }}
-              initial={false}
-              animate={{ y: opening ? (top ? '-51%' : '51%') : '0%' }}
-              transition={envelopeTransition}
-              onAnimationComplete={top && opening ? onOpened : undefined}
-            >
-              <img
-                src={envelopeUrl}
-                alt=""
-                width="1080"
-                height="1920"
-                fetchPriority="high"
-                draggable="false"
-                className="block size-full select-none object-cover"
-              />
-            </m.span>
-          )
-        })}
-        <m.img
+        <m.span
+          aria-hidden="true"
+          className="absolute inset-0"
+          style={{ clipPath: pocket }}
+          initial={false}
+          animate={{ y: opening ? '52%' : '0%' }}
+          transition={{ duration: 0.82, delay: opening ? 0.34 : 0, ease }}
+          onAnimationComplete={opening ? onOpened : undefined}
+        >
+          {image}
+        </m.span>
+        <m.span
+          aria-hidden="true"
+          className="absolute inset-0 origin-top [backface-visibility:hidden]"
+          style={{ clipPath: flap }}
+          initial={false}
+          animate={opening
+            ? { rotateX: [0, 62, 105], y: ['0%', '0%', '-42%'] }
+            : { rotateX: 0, y: '0%' }}
+          transition={{ duration: 0.95, times: [0, 0.5, 1], ease }}
+        >
+          {image}
+        </m.span>
+        <m.span
+          aria-hidden="true"
           initial={false}
           animate={{ opacity: opening ? 0 : 1 }}
-          transition={{ duration: 0.2 }}
-          src={instructionUrl}
-          alt=""
-          draggable="false"
-          className="pointer-events-none absolute h-auto"
-          style={{
-            left: `${leftEdge / 8.1}%`,
-            top: `${(topEdge + bottomEdge) / 28.8}%`,
-            width: `${(rightEdge - leftEdge) / 8.1}%`,
-            transform: 'translateY(-50%)',
-          }}
-        />
+          transition={{ duration: 0.18 }}
+          className="pointer-events-none absolute inset-x-[23%] top-[84%] block text-center font-copy text-[2.85cqw] leading-snug tracking-[0.16em] uppercase"
+        >
+          Click the envelope to open
+        </m.span>
       </button>
     </section>
   )

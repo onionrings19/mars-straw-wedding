@@ -9,12 +9,13 @@ import Envelope from './sections/Envelope'
 const pages = [
   [3, 'countdown', 'Countdown and the Museum of Us', LiveCountdown],
   [4, 'our-love', 'The Museum of Us and Our Love, Shared with you'],
-  [5, 'ceremony', 'Ceremony and reception venues'],
-  [6, 'colors', 'Wedding attire and colors'],
-  [7, 'wardrobe', 'The Wedding Wardrobe'],
-  [8, 'timeline', 'Order of Events'],
-  [9, 'gifts', 'Gifts and reserved seating'],
-  [10, 'rsvp', 'RSVP', RSVPForm],
+  [5, 'ceremony', 'Wedding ceremony'],
+  [6, 'reception', 'Reception venue and semi-formal attire'],
+  [7, 'colors', 'Wedding colors and principal sponsors'],
+  [8, 'wardrobe', 'Wedding wardrobe for sponsors and guests'],
+  [9, 'timeline', 'Order of Events'],
+  [10, 'gifts', 'Gifts and reserved seating'],
+  [11, 'rsvp', 'RSVP', RSVPForm],
 ]
 
 export default function App() {
