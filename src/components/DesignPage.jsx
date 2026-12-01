@@ -35,6 +35,38 @@ function atlasStyle(page, layer) {
   }
 }
 
+function RsvpFrame({ layer, page, active }) {
+  // Stretch the sides to the form height while keeping the bottom corners at their original scale.
+  const cornerHeight = 80
+  const sideHeight = layer.height - cornerHeight
+  const corners = { ...layer, atlasY: layer.atlasY + sideHeight }
+  const art = atlasStyle(page, layer)
+
+  return (
+    <ScrollReveal
+      className="pointer-events-none absolute bottom-0"
+      style={{ left: point(layer.left), top: point(layer.top), width: point(layer.width), zIndex: layer.paintOrder }}
+      active={active}
+    >
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 top-0"
+        style={{
+          ...art,
+          bottom: point(cornerHeight),
+          backgroundSize: `${page.width / layer.width * 100}% ${page.height / sideHeight * 100}%`,
+          backgroundPosition: `${layer.atlasX / (page.width - layer.width) * 100}% ${layer.atlasY / (page.height - sideHeight) * 100}%`,
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 bottom-0"
+        style={{ ...atlasStyle(page, corners), height: point(cornerHeight) }}
+      />
+    </ScrollReveal>
+  )
+}
+
 function DesignLayer({ layer, page, active }) {
   const isMap = layer.link?.endsWith('-map')
   const Tag = layer.link ? 'a' : 'div'
@@ -90,8 +122,14 @@ export default function DesignPage({ pageNumber, id, label, active = true, child
       {pageNumber === 2 && <h1 className="sr-only">Mars &amp; Strawberry</h1>}
       {isRsvp ? (
         <>
-          {layers.filter(layer => layer.top < closingStart).map(renderLayer)}
-          <div style={{ paddingTop: point(685) }}>{children}</div>
+          <div className="relative" style={{ paddingTop: point(685), paddingBottom: point(55), minHeight: point(closingStart) }}>
+            {layers.filter(layer => layer.top < closingStart).map((layer, index) =>
+              layer.name === 'rsvp-frame-lower'
+                ? <RsvpFrame key={layer.name} layer={layer} page={page} active={active} />
+                : renderLayer(layer, index),
+            )}
+            {children}
+          </div>
           <div className="relative" style={{ height: point(1440 - closingStart) }}>
             {layers.filter(layer => layer.top >= closingStart).map(
               (layer, index) => renderLayer({ ...layer, top: layer.top - closingStart }, index),
