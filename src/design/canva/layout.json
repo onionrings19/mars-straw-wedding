@@ -74,7 +74,7 @@
     {"name":"principals","left":358.0,"top":1464.67,"width":356.67,"height":328.0,"label":"Principal sponsors in beige gowns and Barong Tagalog","asset":"principal"},
     {"name":"wardrobe-rings","left":144.2,"top":1532,"width":103.6,"height":108.4,"side":"left","sprite":{"page":7,"sheetWidth":1022.25,"sheetHeight":525,"x":70.5,"y":417,"width":62.25,"height":66.75}},
     {"name":"wardrobe-flowers","left":868.4,"top":1765.4,"width":108,"height":126.3,"side":"right","rotation":63,"asset":"MAFhxLZcrnU","ink":true},
-    {"name":"principals-label","left":270,"top":1867.6,"width":535,"height":55.7,"runs":[{"text":"Principal Sponsors","font":"script","size":54}]}
+    {"name":"principals-label","left":212.5,"top":1867.6,"width":650,"height":94,"runs":[{"text":"Principal Sponsors","font":"script","size":68}]}
   ],
   "8": [
     {"name":"principals-guide","left":155,"top":14.3,"width":770,"height":200.5,"runs":[{"text":"Formal Attire\nNinang: Beige or cream long gown\nNinong: Barong Tagalog Top","font":"copy","size":43}],"lineHeight":1.34},
