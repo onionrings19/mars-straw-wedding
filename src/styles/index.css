@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+@theme static {
+  --color-paper: #faf7f1;
+  --color-ink: #661322;
+  --color-copy: #531923;
+  --color-burgundy: #4d1717;
+  --color-cream: #ead1a9;
+  --font-display: "Bodoni Moda", Georgia, serif;
+  --font-copy: "Cormorant Garamond", Georgia, serif;
+  --font-script: "Great Vibes", cursive;
+  --font-calligraphy: "Great Vibes", cursive;
+}
+
+html { background: var(--color-paper); scroll-behavior: smooth; scrollbar-gutter: stable both-edges; }
+body { margin: 0; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+.music-control {
+  top: max(0.75rem, env(safe-area-inset-top));
+  right: max(0.75rem, calc((100vw - 430px) / 2 + 0.75rem));
+}
