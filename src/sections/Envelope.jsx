@@ -3,7 +3,7 @@ import envelopeUrl from '../assets/redesign/p1-envelope.webp'
 import instructionUrl from '../assets/redesign/p1-instruction.webp'
 import instructionBounds from '../assets/redesign/p1-instruction.json'
 
-const curtainTransition = { duration: 1.15, ease: [0.65, 0, 0.22, 1] }
+const envelopeTransition = { duration: 1.15, ease: [0.65, 0, 0.22, 1] }
 const [leftEdge, topEdge, rightEdge, bottomEdge] = instructionBounds
 
 export default function Envelope({ opening, onOpen, onOpened }) {
@@ -20,17 +20,18 @@ export default function Envelope({ opening, onOpen, onOpened }) {
         onClick={() => onOpen(!reducedMotion)}
         className="relative block size-full cursor-pointer border-0 bg-transparent p-0 text-white focus-visible:outline focus-visible:-outline-offset-8 focus-visible:outline-[#ead1a9]"
       >
-        {['left', 'right'].map(side => {
-          const left = side === 'left'
+        {['top', 'bottom'].map(half => {
+          const top = half === 'top'
           return (
             <m.span
-              key={side}
+              key={half}
               aria-hidden="true"
-              className={`absolute inset-y-0 w-1/2 overflow-hidden bg-[#3a0808] ${left ? 'left-0' : 'right-0'}`}
+              className="absolute inset-0 bg-[#3a0808]"
+              style={{ clipPath: top ? 'inset(0 0 50% 0)' : 'inset(50% 0 0 0)' }}
               initial={false}
-              animate={{ x: opening ? (left ? '-101%' : '101%') : '0%' }}
-              transition={curtainTransition}
-              onAnimationComplete={left && opening ? onOpened : undefined}
+              animate={{ y: opening ? (top ? '-51%' : '51%') : '0%' }}
+              transition={envelopeTransition}
+              onAnimationComplete={top && opening ? onOpened : undefined}
             >
               <img
                 src={envelopeUrl}
@@ -39,7 +40,7 @@ export default function Envelope({ opening, onOpen, onOpened }) {
                 height="1920"
                 fetchPriority="high"
                 draggable="false"
-                className={`absolute top-0 block h-full w-[200%] max-w-none select-none object-cover ${left ? 'left-0' : 'right-0'}`}
+                className="block size-full select-none object-cover"
               />
             </m.span>
           )
