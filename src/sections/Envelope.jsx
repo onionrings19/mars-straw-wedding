@@ -3,18 +3,20 @@ import { m, useReducedMotion } from 'motion/react'
 import envelopeUrl from '../assets/redesign/p1-envelope.webp'
 
 // Follow the lace hem and the shadow around the wax seal in the source image.
-const flapOutline = `M0 0H540V532
+const rightHem = `M0 0H540V532
   C527 537 514 545 499 548
   C486 552 473 551 459 558
   C444 566 445 579 434 594
-  C419 616 390 635 349 645
-  C351 686 331 740 286 754
+  C419 616 390 635 349 645`
+const sealEdge = `C351 686 331 740 286 754
   C241 769 204 732 191 688
-  C186 670 185 655 187 644
-  C147 644 117 624 98 601
+  C186 670 185 655 187 644`
+const leftHem = `C147 644 117 624 98 601
   C86 587 85 567 75 562
   C68 560 57 564 46 558
   C27 551 12 544 0 534Z`
+const flapOutline = `${rightHem} ${sealEdge} ${leftHem}`
+const pocketEdge = `${rightHem} C305 659 232 659 187 644 ${leftHem}`
 const liftEase = [0.42, 0, 0.2, 1]
 
 export default function Envelope({ opening, onOpen, onOpened }) {
@@ -46,10 +48,16 @@ export default function Envelope({ opening, onOpen, onOpened }) {
             <clipPath id={`${clipId}-pocket`}>
               <path
                 clipRule="evenodd"
-                d={`M0 -2H540V962H0Z ${flapOutline}`}
+                d={`M0 -2H540V962H0Z ${pocketEdge}`}
                 transform="translate(0 -2)"
               />
             </clipPath>
+            <filter id={`${clipId}-feather`} x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="7" />
+            </filter>
+            <mask id={`${clipId}-seal-footprint`}>
+              <ellipse cx="269" cy="651" rx="105" ry="123" fill="white" filter={`url(#${clipId}-feather)`} />
+            </mask>
           </defs>
           {opening ? (
             <>
@@ -59,7 +67,14 @@ export default function Envelope({ opening, onOpen, onOpened }) {
                 transition={{ duration: 1.52, delay: 0.38, ease: liftEase }}
                 onAnimationComplete={onOpened}
               >
-                <g clipPath={`url(#${clipId}-pocket)`}>{artwork}</g>
+                <g clipPath={`url(#${clipId}-pocket)`}>
+                  {artwork}
+                  {/* Continue the pocket fabric behind the seal as it lifts with the flap. */}
+                  <g mask={`url(#${clipId}-seal-footprint)`}>
+                    <rect x="146" y="526" width="246" height="270" fill="#290508" />
+                    <image href={envelopeUrl} x="-193" width="540" height="960" opacity="0.35" />
+                  </g>
+                </g>
               </m.g>
               <m.g
                 initial={{ y: 0 }}
