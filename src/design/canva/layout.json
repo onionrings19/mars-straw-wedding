@@ -40,7 +40,7 @@
     {"name":"our-love-description","left":106,"top":1400,"width":868,"height":330,"runs":[{"text":"We’re so grateful to have found each other, and even more grateful for the love and support of the people around us. We’d be so happy to celebrate this special day with you by our side.","font":"copy","size":46}],"lineHeight":1.32}
   ],
   "5": [
-    {"name":"rings","left":472.6,"top":108,"width":133.4,"height":139.7,"sprite":{"page":5,"sheetWidth":1074,"sheetHeight":433.5,"x":1.5,"y":264,"width":66,"height":69.75}},
+    {"name":"rings","left":473.3,"top":86,"width":133.4,"height":139.7,"sprite":{"page":5,"sheetWidth":1074,"sheetHeight":433.5,"x":1.5,"y":264,"width":66,"height":69.75}},
     {"name":"ceremony-title","left":133.6,"top":317,"width":812.9,"height":70.3,"runs":[{"text":"Join us for the ceremony at","font":"script","size":69}],"heading":2},
     {"name":"church","left":44,"top":441,"width":992,"height":581,"label":"Illustration of San Vicente Ferrer Parish Church","sprite":{"page":5,"sheetWidth":1074,"sheetHeight":433.5,"x":468,"y":1.5,"width":393.75,"height":227.25}},
     {"name":"church-details","left":94,"top":1095.3,"width":892,"height":195.9,"runs":[{"text":"San Vicente Ferrer Parish Church\n","font":"copy","size":46},{"text":"\n","font":"copy","size":34.7},{"text":"december 29, 2026 | 02:00 PM","font":"copy","size":36}],"caps":true,"lineHeight":1.31},
@@ -62,7 +62,7 @@
     {"name":"celebration","left":154,"top":1692,"width":770,"height":117,"runs":[{"text":"Come dressed in your best and join us as we celebrate our love.","font":"script","size":52}],"lineHeight":1.3}
   ],
   "7": [
-    {"name":"swans","left":460.4,"top":68.6,"width":159.3,"height":78.8,"sprite":{"page":6,"sheetWidth":1047,"sheetHeight":1107.75,"x":572.25,"y":1039.5,"width":85.5,"height":42}},
+    {"name":"swans","left":460.35,"top":44,"width":159.3,"height":78.8,"sprite":{"page":6,"sheetWidth":1047,"sheetHeight":1107.75,"x":572.25,"y":1039.5,"width":85.5,"height":42}},
     {"name":"colors-title","left":134.2,"top":233,"width":820.3,"height":72,"runs":[{"text":"Shades of Our Celebration","font":"script","size":71}],"heading":2},
     {"name":"burgundy-swatch","left":262.8,"top":391,"width":206.1,"height":206.1,"side":"left","sprite":{"page":6,"sheetWidth":1047,"sheetHeight":1107.75,"x":890.25,"y":1.5,"width":155.25,"height":155.25}},
     {"name":"cream-swatch","left":575.4,"top":391,"width":206.1,"height":206.1,"side":"right","sprite":{"page":6,"sheetWidth":1047,"sheetHeight":1107.75,"x":1.5,"y":736.5,"width":156,"height":155.25}},

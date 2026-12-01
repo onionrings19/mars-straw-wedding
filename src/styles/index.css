@@ -22,3 +22,16 @@ body { margin: 0; }
   top: max(0.75rem, env(safe-area-inset-top));
   right: max(0.75rem, calc((100vw - 430px) / 2 + 0.75rem));
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .invitation-curtains {
+    transform-origin: center top;
+    animation: curtain-sway 5.5s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes curtain-sway {
+  /* The extra width keeps the curtain's sides covered as the hem moves. */
+  from { transform: scaleX(1.048) skewX(-0.62deg); }
+  to { transform: scaleX(1.048) skewX(0.62deg); }
+}

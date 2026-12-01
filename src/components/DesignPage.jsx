@@ -143,7 +143,7 @@ function DesignLayer({ layer, active, delay }) {
           draggable="false"
           loading="lazy"
           decoding="async"
-          className="block size-full"
+          className={layer.name === 'draped-curtains' ? 'block size-full invitation-curtains' : 'block size-full'}
           style={artStyle}
         />
       ) : (
@@ -173,7 +173,7 @@ export default function DesignPage({ pageNumber, id, label, active = true, child
       className="relative isolate overflow-hidden"
       style={{
         backgroundColor: paper,
-        aspectRatio: isRsvp ? undefined : `1080 / ${pageNumber === 4 ? 1840 : 2000}`,
+        aspectRatio: isRsvp ? undefined : `1080 / ${pageNumber === 4 ? 1740 : 2000}`,
         paddingBottom: isRsvp ? coordinate(90) : undefined,
       }}
     >
