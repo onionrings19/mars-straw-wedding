@@ -35,12 +35,6 @@ function atlasStyle(page, layer) {
   }
 }
 
-export function controlArt(pageNumber, name) {
-  const page = pages.get(pageNumber)
-  const layer = page.layers.find(item => item.name === name)
-  return { position: position(layer), image: atlasStyle(page, layer) }
-}
-
 function DesignLayer({ layer, page, active }) {
   const isMap = layer.link?.endsWith('-map')
   const Tag = layer.link ? 'a' : 'div'
@@ -80,18 +74,36 @@ export default function DesignPage({ pageNumber, id, label, active = true, child
     .filter(layer => !layer.control)
     .sort((a, b) => a.top - b.top || a.left - b.left)
 
+  const isRsvp = pageNumber === 10
+  const closingStart = 991
+  const renderLayer = (layer, index) => (
+    <DesignLayer
+      key={layer.name}
+      layer={{ ...layer, delay: (index % 4) * 0.06 }}
+      page={page}
+      active={active}
+    />
+  )
+
   return (
-    <section id={id} aria-label={label} className="relative isolate aspect-[9/16] overflow-hidden bg-paper">
+    <section id={id} aria-label={label} className={`relative isolate overflow-hidden bg-paper ${isRsvp ? '' : 'aspect-[9/16]'}`}>
       {pageNumber === 2 && <h1 className="sr-only">Mars &amp; Strawberry</h1>}
-      {layers.map((layer, index) => (
-        <DesignLayer
-          key={layer.name}
-          layer={{ ...layer, delay: (index % 4) * 0.06 }}
-          page={page}
-          active={active}
-        />
-      ))}
-      {children}
+      {isRsvp ? (
+        <>
+          {layers.filter(layer => layer.top < closingStart).map(renderLayer)}
+          <div style={{ paddingTop: point(685) }}>{children}</div>
+          <div className="relative" style={{ height: point(1440 - closingStart) }}>
+            {layers.filter(layer => layer.top >= closingStart).map(
+              (layer, index) => renderLayer({ ...layer, top: layer.top - closingStart }, index),
+            )}
+          </div>
+        </>
+      ) : (
+        <>
+          {layers.map(renderLayer)}
+          {children}
+        </>
+      )}
     </section>
   )
 }
