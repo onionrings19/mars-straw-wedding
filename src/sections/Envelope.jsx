@@ -18,6 +18,8 @@ const leftHem = `C147 644 117 624 98 601
 const flapOutline = `${rightHem} ${sealEdge} ${leftHem}`
 const pocketEdge = `${rightHem} C305 659 232 659 187 644 ${leftHem}`
 const liftEase = [0.42, 0, 0.2, 1]
+const openingDuration = 2.1
+const pocketDelay = 0.42
 
 export default function Envelope({ opening, onOpen, onOpened }) {
   const reducedMotion = useReducedMotion()
@@ -64,7 +66,7 @@ export default function Envelope({ opening, onOpen, onOpened }) {
               <m.g
                 initial={{ y: 0 }}
                 animate={{ y: 960 }}
-                transition={{ duration: 1.52, delay: 0.38, ease: liftEase }}
+                transition={{ duration: openingDuration - pocketDelay, delay: pocketDelay, ease: liftEase }}
                 onAnimationComplete={onOpened}
               >
                 <g clipPath={`url(#${clipId}-pocket)`}>
@@ -79,7 +81,7 @@ export default function Envelope({ opening, onOpen, onOpened }) {
               <m.g
                 initial={{ y: 0 }}
                 animate={{ y: -960 }}
-                transition={{ duration: 1.9, ease: liftEase }}
+                transition={{ duration: openingDuration, ease: liftEase }}
               >
                 <g clipPath={`url(#${clipId}-flap)`}>{artwork}</g>
               </m.g>

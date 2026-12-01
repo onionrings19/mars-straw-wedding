@@ -87,7 +87,7 @@ function TextLayer({ layer }) {
   const style = {
     textTransform: layer.caps ? 'uppercase' : undefined,
     fontSize: coordinate(layer.runs[0].size),
-    lineHeight: layer.name === 'names' ? 1.28 : 1.38,
+    lineHeight: layer.lineHeight ?? (layer.name === 'names' ? 1.28 : 1.38),
   }
 
   return (
@@ -127,7 +127,8 @@ function DesignLayer({ layer, active, delay }) {
   const style = layer.sprite ? spriteStyle(layer.sprite, layer.width, layer.height) : {}
   const artStyle = {
     ...style,
-    backgroundColor: layer.color,
+    backgroundColor: layer.ink ? 'var(--color-ink)' : layer.color,
+    mask: layer.ink ? `url(${url(`art-${layer.asset}`)}) center / 100% 100% no-repeat` : undefined,
     borderRadius: layer.outline ? coordinate(94) : layer.color && layer.width === layer.height ? '50%' : undefined,
     border: layer.outline ? '1px solid #66132270' : undefined,
     transform: layer.rotation ? `rotate(${layer.rotation}deg)` : undefined,
@@ -135,7 +136,7 @@ function DesignLayer({ layer, active, delay }) {
 
   return (
     <ScrollReveal style={position(layer)} side={layer.side} delay={delay} active={active} animate={!layer.staticArt}>
-      {layer.runs ? <TextLayer layer={layer} /> : layer.asset ? (
+      {layer.runs ? <TextLayer layer={layer} /> : layer.asset && !layer.ink ? (
         <img
           src={url(`art-${layer.asset}`)}
           alt={layer.label ?? ''}
@@ -169,8 +170,8 @@ export default function DesignPage({ pageNumber, id, label, active = true, child
     <section
       id={id}
       aria-label={label}
-      className={`relative isolate overflow-hidden ${isRsvp ? '' : 'aspect-[1080/2000]'}`}
-      style={{ backgroundColor: paper }}
+      className="relative isolate overflow-hidden"
+      style={{ backgroundColor: paper, aspectRatio: isRsvp ? undefined : `1080 / ${pageNumber === 4 ? 1840 : 2000}` }}
     >
       {isRsvp ? (
         <>
