@@ -1,129 +1,113 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import ScrollReveal from './ScrollReveal'
-import { controlArt, point } from './DesignPage'
 
-const endpoint = import.meta.env.VITE_RSVP_ENDPOINT
-const storageKey = 'mars-strawberry-rsvp-draft'
-const choices = [
-  ['accept', "Happily, I'll be there!"],
-  ['decline', 'Sending love from afar.'],
-]
+const draftKey = 'mars-strawberry-rsvp-draft'
+const codeKey = 'mars-strawberry-rsvp-code'
+const fieldClass = 'block w-full rounded border border-ink/35 bg-paper px-3 py-2 text-base leading-tight focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink'
 
-function getDraft() {
-  if (!endpoint) {
-    try {
-      const saved = JSON.parse(localStorage.getItem(storageKey))
-      if (saved?.name && choices.some(([value]) => value === saved.attendance)) return saved
-    } catch {
-      // The form remains available when browser storage is disabled.
-    }
+function readDraft() {
+  try {
+    return JSON.parse(localStorage.getItem(draftKey)) ?? {}
+  } catch {
+    return {}
   }
-  return { name: '', attendance: '' }
 }
 
 export default function RSVPForm() {
-  const [response, setResponse] = useState(getDraft)
+  const [draft] = useState(readDraft)
   const [status, setStatus] = useState('')
   const [pending, setPending] = useState(false)
-  const question = controlArt(10, 'rsvp-question')
-  const name = controlArt(10, 'rsvp-name')
-  const submitButton = controlArt(10, 'rsvp-submit')
+  const sending = useRef(false)
+  const code = useRef(null)
 
   async function submit(event) {
     event.preventDefault()
-    if (pending) return
+    if (sending.current) return
 
-    const entry = { ...response, name: response.name.trim() }
-    if (!entry.name) {
-      setStatus('Please enter your name.')
+    const fields = new FormData(event.currentTarget)
+    const name = fields.get('name').trim()
+    const contact = fields.get('contact').trim()
+    if (!name || !contact) {
+      setStatus('Please enter your name and contact details.')
       return
     }
 
-    if (!endpoint) {
-      try {
-        localStorage.setItem(storageKey, JSON.stringify(entry))
-        setStatus('Draft saved on this device. RSVP delivery is unavailable.')
-      } catch {
-        setStatus('RSVP delivery is unavailable.')
-      }
-      return
-    }
-
+    sending.current = true
     setPending(true)
     setStatus('')
     try {
-      const result = await fetch(endpoint, {
+      if (!code.current) {
+        try {
+          code.current = sessionStorage.getItem(codeKey)
+        } catch {
+          // Saving the response code across reloads is optional.
+        }
+        code.current ||= crypto.randomUUID()
+        try {
+          sessionStorage.setItem(codeKey, code.current)
+        } catch {
+          // The in-memory code still covers retries on this page.
+        }
+      }
+      const result = await fetch('/api/rsvp', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(entry),
+        body: JSON.stringify({
+          code: code.current,
+          name,
+          attending: fields.get('attending'),
+          contact,
+          notes: fields.get('notes').trim(),
+        }),
       })
-      if (!result.ok) throw new Error('RSVP submission failed')
-      setStatus('Thank you. Your RSVP has been sent!')
+      const saved = await result.json()
+      if (!result.ok || saved.ok !== true) throw new Error('RSVP submission failed')
+      setStatus('Thank you. Your RSVP has been saved!')
+      try {
+        localStorage.removeItem(draftKey)
+      } catch {
+        // The old draft may be inaccessible.
+      }
     } catch {
-      setStatus('We couldn’t send your RSVP. Please try again.')
+      setStatus('We couldn’t save your RSVP. Please try again.')
     } finally {
+      sending.current = false
       setPending(false)
     }
   }
 
   return (
-    <ScrollReveal className="pointer-events-none absolute inset-0 z-[60]" delay={0.1}>
-      <form onSubmit={submit} className="relative size-full text-center font-copy font-medium text-ink">
-        <fieldset className="m-0 border-0 p-0" aria-labelledby="rsvp-question">
-          <legend id="rsvp-question" className="sr-only">Will you be joining us?</legend>
-          <div aria-hidden="true" style={{ ...question.position, ...question.image }} />
-          {choices.map(([value, label]) => {
-            const choice = controlArt(10, `rsvp-${value}`)
-            return (
-              <label
-                key={value}
-                className="pointer-events-auto cursor-pointer rounded-sm has-checked:outline-1 has-focus-visible:outline-2 outline-offset-2 outline-ink"
-                style={{ ...choice.position, ...choice.image }}
-              >
-                <input
-                  type="radio"
-                  name="attendance"
-                  value={value}
-                  required
-                  checked={response.attendance === value}
-                  onChange={() => setResponse(previous => ({ ...previous, attendance: value }))}
-                  className="sr-only"
-                />
-                <span className="sr-only">{label}</span>
-              </label>
-            )
-          })}
+    <ScrollReveal className="relative z-[60] mx-auto w-[78%]" delay={0.1}>
+      <form onSubmit={submit} className="rounded border border-ink/35 bg-paper px-4 py-4 font-copy text-ink shadow-sm">
+        <fieldset disabled={pending} className="m-0 grid min-w-0 gap-3 border-0 p-0">
+          <legend className="mb-2 text-lg font-semibold">Will you be joining us?</legend>
+          <div className="grid gap-1">
+            <label className="flex min-h-9 cursor-pointer items-center gap-2 leading-tight">
+              <input type="radio" name="attending" value="yes" defaultChecked={draft.attendance === 'accept'} required className="accent-ink" />
+              <span>Happily, I’ll be there!</span>
+            </label>
+            <label className="flex min-h-9 cursor-pointer items-center gap-2 leading-tight">
+              <input type="radio" name="attending" value="no" defaultChecked={draft.attendance === 'decline'} required className="accent-ink" />
+              <span>Sending love from afar.</span>
+            </label>
+          </div>
+          <label className="grid gap-1 font-semibold">
+            Full name
+            <input type="text" name="name" autoComplete="name" required maxLength={120} defaultValue={draft.name} className={fieldClass} />
+          </label>
+          <label className="grid gap-1 font-semibold">
+            Phone number or email
+            <input type="text" name="contact" required maxLength={160} className={fieldClass} />
+          </label>
+          <label className="grid gap-1 font-semibold">
+            Notes (optional)
+            <textarea name="notes" rows={2} maxLength={1000} className={fieldClass} />
+          </label>
+          <button type="submit" className="min-h-11 cursor-pointer rounded bg-ink px-3 py-2 font-semibold text-paper hover:bg-burgundy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-wait">
+            {pending ? 'Sending…' : 'Submit RSVP'}
+          </button>
         </fieldset>
-        <label htmlFor="guest-name" style={{ ...name.position, ...name.image }}>
-          <span className="sr-only">Name</span>
-        </label>
-        <input
-          id="guest-name"
-          type="text"
-          name="name"
-          autoComplete="name"
-          required
-          maxLength={120}
-          value={response.name}
-          onChange={event => setResponse(previous => ({ ...previous, name: event.target.value }))}
-          className="pointer-events-auto absolute left-1/2 w-[54%] -translate-x-1/2 rounded-sm border-b border-ink/30 bg-transparent px-1 text-center text-[16px] leading-none outline-ink focus:border-ink focus-visible:outline-1"
-          style={{ top: point(854), height: `max(16px, ${point(40)})` }}
-        />
-        <button
-          type="submit"
-          disabled={pending}
-          className="pointer-events-auto cursor-pointer rounded-sm outline-offset-2 outline-ink hover:bg-ink/5 focus-visible:outline-1 disabled:cursor-wait"
-          style={{ ...submitButton.position, ...(pending ? {} : submitButton.image) }}
-        >
-          <span className={pending ? 'block text-[10px]' : 'sr-only'}>{pending ? 'Sending…' : 'Submit response'}</span>
-        </button>
-        <p
-          aria-live="polite"
-          className="absolute inset-x-0 mx-auto w-[72%] leading-tight"
-          style={{ top: point(943), fontSize: `max(9px, ${point(19)})` }}
-        >
-          {status}
-        </p>
+        <p role="status" className="text-center text-sm empty:hidden not-empty:mt-2">{status}</p>
       </form>
     </ScrollReveal>
   )
