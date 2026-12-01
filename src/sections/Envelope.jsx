@@ -18,8 +18,8 @@ const leftHem = `C147 644 117 624 98 601
 const flapOutline = `${rightHem} ${sealEdge} ${leftHem}`
 const pocketEdge = `${rightHem} C305 659 232 659 187 644 ${leftHem}`
 const liftEase = [0.42, 0, 0.2, 1]
-const openingDuration = 2.1
-const pocketDelay = 0.42
+const openingDuration = 5
+const pocketDelay = 1
 
 export default function Envelope({ opening, onOpen, onOpened }) {
   const reducedMotion = useReducedMotion()

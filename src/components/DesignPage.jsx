@@ -171,7 +171,11 @@ export default function DesignPage({ pageNumber, id, label, active = true, child
       id={id}
       aria-label={label}
       className="relative isolate overflow-hidden"
-      style={{ backgroundColor: paper, aspectRatio: isRsvp ? undefined : `1080 / ${pageNumber === 4 ? 1840 : 2000}` }}
+      style={{
+        backgroundColor: paper,
+        aspectRatio: isRsvp ? undefined : `1080 / ${pageNumber === 4 ? 1840 : 2000}`,
+        paddingBottom: isRsvp ? coordinate(90) : undefined,
+      }}
     >
       {isRsvp ? (
         <>
